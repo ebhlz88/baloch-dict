@@ -1,8 +1,8 @@
 package repository
 
 import (
-	"context"
 	"fmt"
+	"os"
 
 	"github.com/ebhlz88/baloch-dict/models"
 	_ "github.com/lib/pq"
@@ -14,21 +14,18 @@ type Repository interface {
 	AutoMigrate() error
 	Close() error
 	Ping() error
-	CreateUser(ctx context.Context, user *models.User) error
-	GetUserByEmail(ctx context.Context, email string) (*models.User, error)
-	GetUserByID(ctx context.Context, id string) (*models.User, error)
-	UpdateUser(ctx context.Context, user *models.User) error
-	DeleteUser(ctx context.Context, id string) error
+	GETDB() *gorm.DB
 }
 
 type postgresRepository struct {
 	DB *gorm.DB
 }
 
-func InitDB(host, port, user, password, dbname string) (Repository, error) {
+func InitDB() (Repository, error) {
+	fmt.Println("Database Connection Initializing...")
 	dsn := fmt.Sprintf(
 		"host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
-		host, port, user, password, dbname,
+		os.Getenv("DB_HOST"), os.Getenv("DB_PORT"), os.Getenv("DB_USER"), os.Getenv("DB_PASSWORD"), os.Getenv("DB_NAME"),
 	)
 
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
@@ -38,6 +35,10 @@ func InitDB(host, port, user, password, dbname string) (Repository, error) {
 	return &postgresRepository{
 		DB: db,
 	}, nil
+}
+
+func (r *postgresRepository) GETDB() *gorm.DB {
+	return r.DB
 }
 
 func (r *postgresRepository) AutoMigrate() error {
@@ -61,35 +62,4 @@ func (r *postgresRepository) Ping() error {
 		return err
 	}
 	return sqlDB.Ping()
-}
-
-func (r *postgresRepository) CreateUser(ctx context.Context, user *models.User) error {
-	return gorm.G[models.User](r.DB).Create(ctx, user)
-}
-
-func (r *postgresRepository) GetUserByEmail(ctx context.Context, email string) (*models.User, error) {
-	user, err := gorm.G[models.User](r.DB).Where("email = ?", email).First(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return &user, nil
-
-}
-
-func (r *postgresRepository) GetUserByID(ctx context.Context, id string) (*models.User, error) {
-	user, err := gorm.G[models.User](r.DB).Where("id = ?", id).First(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return &user, nil
-}
-
-func (r *postgresRepository) UpdateUser(ctx context.Context, user *models.User) error {
-	_, err := gorm.G[models.User](r.DB).Where("id = ?", user.ID).Updates(ctx, *user)
-	return err
-}
-
-func (r *postgresRepository) DeleteUser(ctx context.Context, id string) error {
-	_, err := gorm.G[models.User](r.DB).Where("id = ?", id).Delete(ctx)
-	return err
 }

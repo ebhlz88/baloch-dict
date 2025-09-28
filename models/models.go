@@ -6,13 +6,29 @@ import (
 
 // Words model
 type Words struct {
-	ID            string `gorm:"type:uuid;default:gen_random_uuid();primaryKey" json:"id"`
-	Name          string `gorm:"not null" json:"name"`
-	Meaning       string `gorm:"not null" json:"meaning"`
-	ContributedBy string `json:"contributed_by"`
-	VerifiedBy    string `json:"verified_by"`
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
+	ID           string `gorm:"type:uuid;default:gen_random_uuid();primaryKey" json:"id"`
+	WordBalochi  string `json:"word_balochi"`
+	WordLatin    string `json:"word_latin"`
+	PartOfSpeech string `gorm:"not null" json:"part_of_speech"`
+	Dialect      string `gorm:"not null" json:"dialect"`
+	Origin       string `gorm:"not null" json:"origin"`
+	Status       string `gorm:"type:word_status;default:'pending'" json:"status"`
+	CreatedBy    string `json:"created_by"`
+	ApprovedBy   string `json:"approved_by"`
+	Definition   string `gorm:"not null" json:"definition"`
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
+// examples
+type Examples struct {
+	ID          string `gorm:"type:uuid;default:gen_random_uuid();primaryKey" json:"id"`
+	WordID      string `gorm:"type:uuid;not null" json:"word_id"`
+	Example     string `gorm:"not null" json:"example"`
+	Translation string `gorm:"not null" json:"translation"`
+	StatusEnum  string `gorm:"default:'pending'" json:"status_enum"`
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }
 
 // User model
